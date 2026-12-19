@@ -1,0 +1,24 @@
+{
+  "title": "LocalKart · Pyroscope Profiles",
+  "uid": "localkart-pyroscope-profiles",
+  "schemaVersion": 40,
+  "version": 3,
+  "editable": true,
+  "refresh": "30s",
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "tags": ["localkart", "pyroscope", "profiles"],
+  "description": "Profile-only dashboard. Runtime flame graphs and profile comparison belong here; RED and SLO metrics remain in the Tempo dashboard.",
+  "panels": [
+    {"id": 1, "type": "text", "title": "Profile analysis", "gridPos": {"x": 0, "y": 0, "w": 24, "h": 3}, "options": {"mode": "markdown", "content": "# LocalKart · Pyroscope Profiles\n\nUse this dashboard to identify **which code path consumes CPU or memory**. Use the Tempo dashboard for latency, errors, error budget, burn rate, and trace waterfalls."}},
+    {"id": 2, "type": "flamegraph", "title": "Heap flame graph · selected service", "description": "The current repository configuration collects productcatalogservice heap profiles every 30 seconds.", "gridPos": {"x": 0, "y": 3, "w": 17, "h": 17}, "datasource": {"type": "grafana-pyroscope-datasource", "uid": "${ds_pyroscope}"}, "targets": [{"refId": "A", "queryType": "profile", "profileTypeId": "$profile_type", "labelSelector": "{service_name=\"$service\"}"}], "options": {"showToolbar": true}},
+    {"id": 3, "type": "text", "title": "Flame graph legend", "gridPos": {"x": 17, "y": 3, "w": 7, "h": 17}, "options": {"mode": "markdown", "content": "## Profile interpretation\n\n| Visual property | Meaning |\n|---|---|\n| Wide frame | high cumulative sample value |\n| Deep stack | call-path detail |\n| Dominant branch | candidate allocation or retention path |\n\nCompare the profile time window with the Tempo trace window and the Prometheus memory trend before declaring a root cause."}},
+    {"id": 4, "type": "flamegraph", "title": "Baseline versus incident profile", "description": "Use the Grafana time picker to compare a healthy interval with the incident interval using the same service and profile type.", "gridPos": {"x": 0, "y": 20, "w": 17, "h": 17}, "datasource": {"type": "grafana-pyroscope-datasource", "uid": "${ds_pyroscope}"}, "targets": [{"refId": "A", "queryType": "profile", "profileTypeId": "$profile_type", "labelSelector": "{service_name=\"$service\"}"}], "options": {"showToolbar": true}},
+    {"id": 5, "type": "text", "title": "Profile verification", "gridPos": {"x": 17, "y": 20, "w": 7, "h": 17}, "options": {"mode": "markdown", "content": "## Before / after profile proof\n\n1. Use the same service and profile type.\n2. Compare equivalent workload windows.\n3. Identify the dominant stack before the fix.\n4. Apply the code mitigation.\n5. Confirm the stack shrinks or disappears after the fix.\n6. Confirm the Tempo dashboard shows improved latency and error budget.\n\nCPU, goroutine, block, and mutex profiles remain optional until enabled in `observability/compose/profiles.alloy`."}}
+  ],
+  "templating": {"list": [
+    {"name": "ds_pyroscope", "label": "Pyroscope", "type": "datasource", "query": "grafana-pyroscope-datasource", "current": {"text": "Pyroscope", "value": "pyroscope"}},
+    {"name": "service", "label": "Profile service", "type": "custom", "query": "productcatalogservice", "current": {"text": "productcatalogservice", "value": "productcatalogservice"}},
+    {"name": "profile_type", "label": "Profile type", "type": "query", "query": "profileType", "datasource": {"type": "grafana-pyroscope-datasource", "uid": "${ds_pyroscope}"}, "current": {"text": "memory:inuse_space:bytes:bytes", "value": "memory:inuse_space:bytes:bytes"}}
+  ]}
+}
