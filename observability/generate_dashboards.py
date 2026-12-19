@@ -137,6 +137,15 @@ def panel(pid, title, kind, x, y, w, h, target, unit="short", description=""):
                     "targetBlank": False,
                 }
             ]
+    elif kind == "traces":
+        # Keep the timeline dense and scannable in the provisioned dashboard.
+        # The header remains visible so users can still change the trace view
+        # without adding a second control panel around the waterfall.
+        result["options"] = {
+            "showHeader": True,
+            "showTraceTimeline": True,
+            "spanSort": "duration",
+        }
     elif kind == "text":
         result["options"] = {
             "mode": "markdown",
@@ -473,13 +482,13 @@ def build():
     ]
 
     traces = [
-        panel(1, "Failed traces", "table", 0, 0, 12, 9,
+        panel(1, "Failed traces", "table", 0, 0, 12, 8,
               tempo('{ resource.service.name =~ "${service:regex}" && status = error }'),
               "short", "TraceQL search for failed traces in the selected service."),
-        panel(2, "Slow traces · > 2s", "table", 12, 0, 12, 9,
+        panel(2, "Slow traces · > 2s", "table", 12, 0, 12, 8,
               tempo('{ resource.service.name =~ "${service:regex}" && duration > 2s }'),
               "short", "Use this table to find slow spans before examining the waterfall."),
-        panel(3, "Trace waterfall · $traceId", "traces", 0, 9, 24, 13,
+        panel(3, "Checkout request trace · $traceId", "traces", 0, 8, 24, 12,
               {
                   "refId": "A",
                   "datasource": ds("tempo", "ds_tempo"),
@@ -489,7 +498,7 @@ def build():
                   # A raw "traceId" target is ignored by that frontend pipeline.
                   "queryType": "traceql",
               },
-              "short", "Defaults to a recent live checkout trace; replace it with a trace ID from the tables above or from Loki logs."),
+              "short", "Cross-service execution timeline with duration-sorted spans. Select a trace above or paste a trace ID from Loki logs."),
     ]
 
     return [
