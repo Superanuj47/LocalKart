@@ -89,6 +89,12 @@ To inspect the planted catalog memory leak, start the optional profiling stack:
 docker compose --profile profiling up -d pyroscope profile-scraper
 ```
 
+Grafana also provisions the **LocalKart · Pyroscope Profiles** dashboard from
+`observability/dashboards/05-localkart-pyroscope-runtime.json`. With the
+profiling profile running, open Grafana and select that dashboard to inspect
+the product catalog heap flame graph and compare profile windows. It uses the
+provisioned `Pyroscope` datasource at `http://pyroscope:4040`.
+
 Then open http://localhost:4040 and inspect `productcatalogservice` heap
 profiles during sustained load. Alert rules evaluate in Grafana Unified
 Alerting; configure a contact point and notification policy in Grafana before
