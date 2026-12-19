@@ -41,3 +41,8 @@ datasources:
         datasourceUid: prometheus
       serviceMap:
         datasourceUid: prometheus
+  - name: Pyroscope
+    type: grafana-pyroscope-datasource
+    uid: pyroscope
+    access: proxy
+    url: http://pyroscope:4040

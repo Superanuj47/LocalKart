@@ -32,7 +32,6 @@ services:
       <<: *app-telemetry
       PORT: "5050"
       OTEL_SERVICE_NAME: checkoutservice
-      FAULT_RETRY_STORM: "1"
       FAULT_INR_TOTAL: "1"
       PRODUCT_CATALOG_SERVICE_ADDR: productcatalogservice:3550
       SHIPPING_SERVICE_ADDR: shippingservice:50051
@@ -58,6 +57,13 @@ services:
     image: redis:7.4.2-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
     mem_limit: 128m
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.67.0
+    environment:
+      REDIS_ADDR: redis://redis-cart:6379
+    depends_on: [redis-cart]
+    mem_limit: 64m
 
   productcatalogservice:
     image: ghcr.io/grafanamumbai/localkart-productcatalogservice:latest
@@ -123,7 +129,10 @@ services:
   prometheus:
     image: prom/prometheus:v2.55.1
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=8h", "--storage.tsdb.retention.size=512MB", "--enable-feature=exemplar-storage"]
-    volumes: ["./observability/compose/prometheus.yaml:/etc/prometheus/prometheus.yml:ro", "prometheus-data:/prometheus"]
+    ports: ["9090:9090"]
+    volumes:
+      - ./observability/compose/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
     mem_limit: 384m
 
   loki:
@@ -135,8 +144,8 @@ services:
   alloy:
     image: grafana/alloy:v1.5.1
     command: ["run", "/etc/alloy/config.alloy"]
-    volumes: ["./observability/compose/config.alloy:/etc/alloy/config.alloy:ro", "/var/run/docker.sock:/var/run/docker.sock:ro"]
-    mem_limit: 128m
+    volumes: ["./observability/compose/config.alloy:/etc/alloy/config.alloy:ro", "/var/run/docker.sock:/var/run/docker.sock:ro", "alloy-data:/var/lib/alloy/data"]
+    mem_limit: 256m
     depends_on: [loki]
 
   tempo:
@@ -145,7 +154,7 @@ services:
     environment:
       GOMEMLIMIT: 192MiB
     volumes: ["./observability/compose/tempo.yaml:/etc/tempo/config.yaml:ro", "tempo-data:/var/tempo"]
-    mem_limit: 256m
+    mem_limit: 512m
 
   grafana:
     image: grafana/grafana:11.4.0
@@ -154,7 +163,12 @@ services:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
-    volumes: ["./observability/compose/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro", "grafana-data:/var/lib/grafana"]
+    volumes:
+      - ./observability/compose/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./observability/compose/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ./observability/compose/grafana-alerts.yaml:/etc/grafana/provisioning/alerting/localkart.yaml:ro
+      - ./observability/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
     mem_limit: 256m
     depends_on: [prometheus, loki, tempo]
 
@@ -177,6 +191,7 @@ services:
 volumes:
   prometheus-data:
   loki-data:
+  alloy-data:
   tempo-data:
   grafana-data:
   pyroscope-data:

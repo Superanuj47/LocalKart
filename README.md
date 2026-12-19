@@ -28,11 +28,90 @@ Wait ~20–30 seconds for traffic and telemetry to populate, then open:
 | **Grafana** | http://localhost:3000 | Login: `admin` / `admin` (override via `GRAFANA_ADMIN_PASSWORD`) |
 | **Pyroscope UI** *(with `--profile profiling`)* | http://127.0.0.1:4040 | Continuous heap and CPU runtime profiles (`pprof`) |
 
-> Grafana comes with **Prometheus**, **Loki**, and **Tempo** pre-connected as datasources, and **zero dashboards or alert rules**. Building those is your job.
+> Grafana has **Prometheus**, **Loki**, and **Tempo** pre-connected, plus an optional **Pyroscope** datasource for profiling. The workspace's four Monsoon dashboards and Grafana Unified Alerting rules are provisioned from `observability/`.
 
 ---
 
 ## Useful Commands
+
+### Start the provisioned observability stack
+From this `LocalKart` directory:
+
+```sh
+docker compose up --build -d
+```
+
+From the parent hack workspace, the root `docker-compose.yaml` includes this same
+stack, so `docker compose up --build -d` works there too. Grafana is at
+http://localhost:3000 (`admin` / `admin` by default). Open the **LocalKart**
+folder to find Overview, Metrics, Logs, and Traces; all four preserve the time
+range and share environment/service/instance selectors where those labels exist.
+
+The provisioning files are:
+
+- `observability/compose/dashboards.yaml` and `observability/dashboards/*.json`
+- `observability/compose/datasources.yaml`
+- `observability/compose/prometheus.yaml` and `observability/compose/grafana-alerts.yaml`
+
+Dashboard JSON is generated with:
+
+```sh
+python observability/generate_dashboards.py
+```
+
+To verify, open **Connections → Data sources** and check Prometheus, Loki, and
+Tempo (check Pyroscope after enabling the profile); then open the **LocalKart**
+folder and **Alerting → Alert rules**. Prometheus scrape targets are visible at
+http://localhost:9090/targets. To exercise error and latency panels, use the
+included background load or increase it with the surge command below.
+
+If Loki panels are empty and Alloy logs `error sending batch, will retry` or
+`context deadline exceeded`, check `docker compose ps` and
+`docker compose logs --tail 100 loki alloy`; Alloy must be able to reach Loki
+before log-derived panels and log alerts can evaluate. An empty trace-ID
+waterfall is expected until a trace is selected—use the Failed/Slow trace
+tables and click a trace row to open its waterfall.
+
+RED panels are based on the Collector's `traces_span_metrics_*` span metrics.
+Redis USE panels use the bundled Redis exporter. Dashboard SLO panels use
+PlaceOrder RPC spans as a **proxy**, not a confirmed-order SLI; the rolling
+one-hour budget is for the demo only. Prometheus retention is 8h, so extend
+retention before relying on a long-window SLO. Order outcome/value counters,
+per-container CPU/RSS, Go runtime, and database-pool metrics are not currently
+emitted; the dashboard calls these gaps out rather than querying nonexistent
+series. See `observability/business-metrics-example.md` before adding the
+authoritative order counter. `observability/triage-runbook.md` maps each planted
+fault to the evidence to capture and the relevant Grafana views.
+
+To inspect the planted catalog memory leak, start the optional profiling stack:
+
+```sh
+docker compose --profile profiling up -d pyroscope profile-scraper
+```
+
+Then open http://localhost:4040 and inspect `productcatalogservice` heap
+profiles during sustained load. Alert rules evaluate in Grafana Unified
+Alerting; configure a contact point and notification policy in Grafana before
+expecting external delivery.
+
+### Retry-amplification mitigation and verification
+`checkoutservice.chargeCard` now makes one payment call and does not blindly
+retry it: the payment API has no idempotency key, so retrying an ambiguous
+`UNAVAILABLE` response can duplicate a charge as well as amplify load. Rebuild
+the service and run the same surge profile before/after a change:
+
+```sh
+docker compose up -d --build checkoutservice
+MONSOON_SURGE=1 USERS=25 RATE=3 docker compose up -d loadgenerator
+docker compose logs --since=5m checkoutservice
+```
+
+In the dashboard compare checkout-to-payment client spans and checkout log
+events (`fault=payment_retry` before the mitigation versus
+`fault=payment_unavailable` after). Verify there is at most one Charge call per
+PlaceOrder attempt after the change. Payment failures themselves remain
+observable and are not hidden; a real retry should only be reintroduced with a
+stable idempotency key and bounded backoff.
 
 ### Simulate a Monsoon Order Surge
 The default background load uses `7` simulated users at `1` user/s. Once you want to stress-test your dashboards, SLOs, and fixes under heavy monsoon traffic:

@@ -426,21 +426,18 @@ func (cs *checkoutService) convertCurrency(ctx context.Context, from *pb.Money, 
 func (cs *checkoutService) chargeCard(ctx context.Context, amount *pb.Money, paymentInfo *pb.CreditCardInfo) (string, error) {
 	request := &pb.ChargeRequest{Amount: amount, CreditCard: paymentInfo}
 	client := pb.NewPaymentServiceClient(cs.paymentSvcConn)
-	attempts := 1
-	if os.Getenv("FAULT_RETRY_STORM") == "1" {
-		attempts = 4
+	// Charge has no idempotency key. Retrying UNAVAILABLE can double-charge if
+	// the processor completed the request but the response was lost, so surface
+	// the failure instead of amplifying downstream payment load.
+	paymentResp, err := client.Charge(ctx, request)
+	if err != nil {
+		logWithTrace(ctx).WithFields(logrus.Fields{
+			"fault":             "payment_unavailable",
+			"retries_suppressed": true,
+		}).Warnf("charge failed; not retrying non-idempotent payment: %v", err)
+		return "", fmt.Errorf("could not charge the card: %+v", err)
 	}
-	for attempt := 1; attempt <= attempts; attempt++ {
-		paymentResp, err := client.Charge(ctx, request)
-		if err == nil {
-			return paymentResp.GetTransactionId(), nil
-		}
-		logWithTrace(ctx).WithFields(logrus.Fields{"attempt": attempt, "fault": "payment_retry"}).Warnf("charge failed: %v", err)
-		if attempt == attempts {
-			return "", fmt.Errorf("could not charge the card: %+v", err)
-		}
-	}
-	return "", fmt.Errorf("payment retry exhausted")
+	return paymentResp.GetTransactionId(), nil
 }
 
 func (cs *checkoutService) shipOrder(ctx context.Context, address *pb.Address, items []*pb.CartItem) (string, error) {

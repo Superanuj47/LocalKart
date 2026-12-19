@@ -20,8 +20,17 @@ discovery.relabel "containers" {
 loki.source.docker "containers" {
   host       = "unix:///var/run/docker.sock"
   targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.stale.receiver]
+  labels     = {job = "docker", environment = "local"}
+}
+
+loki.process "stale" {
   forward_to = [loki.write.default.receiver]
-  labels     = {job = "docker"}
+
+  stage.drop {
+    older_than            = "30m"
+    drop_counter_reason   = "stale_docker_log_replay"
+  }
 }
 
 loki.write "default" {
