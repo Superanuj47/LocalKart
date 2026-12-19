@@ -1,35 +1,4 @@
 {
-  "id": null,
-  "uid": "monsoon-metrics",
-  "title": "Monsoon Meltdown — LocalKart Metrics",
-  "description": "RED service metrics plus the Redis USE signal actually exported by this stack.",
-  "tags": [
-    "localkart",
-    "monsoon-meltdown",
-    "observability"
-  ],
-  "timezone": "browser",
-  "schemaVersion": 39,
-  "version": 1,
-  "editable": true,
-  "refresh": "30s",
-  "time": {
-    "from": "now-1h",
-    "to": "now"
-  },
-  "graphTooltip": 1,
-  "links": [
-    {
-      "title": "LocalKart dashboards",
-      "type": "dashboards",
-      "tags": [
-        "localkart"
-      ],
-      "includeVars": true,
-      "keepTime": true,
-      "targetBlank": false
-    }
-  ],
   "annotations": {
     "list": [
       {
@@ -46,309 +15,240 @@
       }
     ]
   },
-  "templating": {
-    "list": [
-      {
-        "type": "datasource",
-        "name": "ds_prometheus",
-        "label": "Prometheus",
-        "query": "prometheus",
-        "refresh": 1,
-        "current": {}
-      },
-      {
-        "type": "query",
-        "name": "environment",
-        "label": "Environment",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${ds_prometheus}"
-        },
-        "query": "label_values(traces_span_metrics_calls_total, environment)",
-        "refresh": 1,
-        "sort": 1,
-        "current": {
-          "text": "local",
-          "value": "local"
-        },
-        "definition": "label_values(traces_span_metrics_calls_total, environment)",
-        "hide": 0,
-        "includeAll": true,
-        "allValue": ".*",
-        "multi": false,
-        "options": [],
-        "regex": ""
-      },
-      {
-        "type": "query",
-        "name": "service",
-        "label": "Service",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${ds_prometheus}"
-        },
-        "query": "label_values(traces_span_metrics_calls_total{environment=~\"$environment\"}, service_name)",
-        "refresh": 1,
-        "sort": 1,
-        "current": {
-          "text": "All",
-          "value": ".*"
-        },
-        "definition": "label_values(traces_span_metrics_calls_total, service_name)",
-        "hide": 0,
-        "includeAll": true,
-        "allValue": ".*",
-        "multi": true,
-        "options": [],
-        "regex": ""
-      },
-      {
-        "type": "query",
-        "name": "instance",
-        "label": "Scrape instance",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${ds_prometheus}"
-        },
-        "query": "label_values(traces_span_metrics_calls_total{environment=~\"$environment\"}, instance)",
-        "refresh": 1,
-        "sort": 1,
-        "current": {
-          "text": "All",
-          "value": ".*"
-        },
-        "definition": "label_values(traces_span_metrics_calls_total, instance)",
-        "hide": 0,
-        "includeAll": true,
-        "allValue": ".*",
-        "multi": true,
-        "options": [],
-        "regex": ""
-      }
-    ]
-  },
+  "description": "RED service metrics plus the Redis USE signal actually exported by this stack.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [
+        "localkart"
+      ],
+      "targetBlank": false,
+      "title": "LocalKart dashboards",
+      "type": "dashboards"
+    }
+  ],
   "panels": [
     {
-      "id": 1,
-      "title": "Request rate · req/s",
-      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
       "description": "All server spans in the current selector.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
       },
       "gridPos": {
-        "x": 0,
-        "y": 0,
+        "h": 4,
         "w": 6,
-        "h": 4
+        "x": 0,
+        "y": 0
       },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
+          "editorMode": "code",
           "expr": "sum(rate(traces_span_metrics_calls_total{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m]))",
-          "editorMode": "code",
           "instant": true,
-          "range": false
+          "range": false,
+          "refId": "A"
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      }
+      "title": "Request rate · req/s",
+      "type": "stat"
     },
     {
-      "id": 2,
-      "title": "Error rate · %",
-      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
       "description": "Server spans with OTel error status.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
       },
       "gridPos": {
+        "h": 4,
+        "w": 6,
         "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "y": 0
       },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
+          "editorMode": "code",
           "expr": "100 * (sum(rate(traces_span_metrics_calls_total{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[5m])) or vector(0)) / clamp_min(sum(rate(traces_span_metrics_calls_total{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])), 0.001)",
-          "editorMode": "code",
           "instant": true,
-          "range": false
+          "range": false,
+          "refId": "A"
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 5
-              },
-              {
-                "color": "red",
-                "value": 10
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      }
+      "title": "Error rate · %",
+      "type": "stat"
     },
     {
-      "id": 3,
-      "title": "p95 duration · ms",
-      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
       "description": "Server span duration p95.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 2000
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
       },
       "gridPos": {
+        "h": 4,
+        "w": 6,
         "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "y": 0
       },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
+          "editorMode": "code",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
-          "editorMode": "code",
           "instant": true,
-          "range": false
+          "range": false,
+          "refId": "A"
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1000
-              },
-              {
-                "color": "red",
-                "value": 2000
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      }
+      "title": "p95 duration · ms",
+      "type": "stat"
     },
     {
-      "id": 4,
-      "title": "p99 duration · ms",
-      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
       "description": "Server span duration p99.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${ds_prometheus}"
-          },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
-          "editorMode": "code",
-          "instant": true,
-          "range": false
-        }
-      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ms",
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -365,15 +265,24 @@
                 "value": 2000
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "id": 4,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -381,61 +290,95 @@
           "fields": "",
           "values": false
         },
-        "textMode": "auto"
-      }
-    },
-    {
-      "id": 5,
-      "title": "Request rate by service",
-      "type": "timeseries",
-      "description": "Rate.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
       },
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
-          "expr": "sum by (service_name) (rate(traces_span_metrics_calls_total{environment=~\"$environment\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m]))",
           "editorMode": "code",
-          "instant": false,
-          "range": true,
-          "legendFormat": "{{service_name}}"
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
+          "instant": true,
+          "range": false,
+          "refId": "A"
         }
       ],
+      "title": "p99 duration · ms",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "description": "Rate.",
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
+          "color": {
+            "mode": "palette-classic"
           },
           "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "lineWidth": 2,
             "fillOpacity": 12,
-            "showPoints": "never"
-          }
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "reqps"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "id": 5,
       "options": {
         "legend": {
+          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -444,40 +387,70 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
-    },
-    {
-      "id": 6,
-      "title": "Error ratio by service · %",
-      "type": "timeseries",
-      "description": "Errors.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
       },
-      "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
-          "expr": "100 * (sum by (service_name) (rate(traces_span_metrics_calls_total{environment=~\"$environment\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[5m])) or vector(0)) / clamp_min(sum by (service_name) (rate(traces_span_metrics_calls_total{environment=~\"$environment\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])), 0.001)",
           "editorMode": "code",
+          "expr": "sum by (service_name) (rate(traces_span_metrics_calls_total{environment=~\"$environment\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m]))",
           "instant": false,
+          "legendFormat": "{{service_name}}",
           "range": true,
-          "legendFormat": "{{service_name}}"
+          "refId": "A"
         }
       ],
+      "title": "Request rate by service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "description": "Errors.",
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -495,17 +468,20 @@
               }
             ]
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "showPoints": "never"
-          }
+          "unit": "percent"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "id": 6,
       "options": {
         "legend": {
+          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -514,40 +490,70 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
-    },
-    {
-      "id": 7,
-      "title": "p95 latency by operation · ms",
-      "type": "timeseries",
-      "description": "Duration by operation for the selected service.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
       },
-      "gridPos": {
-        "x": 0,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, span_name) (rate(traces_span_metrics_duration_milliseconds_bucket{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
           "editorMode": "code",
+          "expr": "100 * (sum by (service_name) (rate(traces_span_metrics_calls_total{environment=~\"$environment\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[5m])) or vector(0)) / clamp_min(sum by (service_name) (rate(traces_span_metrics_calls_total{environment=~\"$environment\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])), 0.001)",
           "instant": false,
+          "legendFormat": "{{service_name}}",
           "range": true,
-          "legendFormat": "{{span_name}}"
+          "refId": "A"
         }
       ],
+      "title": "Error ratio by service · %",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "description": "Duration by operation for the selected service.",
       "fieldConfig": {
         "defaults": {
-          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -565,17 +571,20 @@
               }
             ]
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "showPoints": "never"
-          }
+          "unit": "ms"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "id": 7,
       "options": {
         "legend": {
+          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -584,40 +593,70 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
-    },
-    {
-      "id": 8,
-      "title": "Redis cache saturation · %",
-      "type": "timeseries",
-      "description": "USE — Redis memory used versus configured maxmemory.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
       },
-      "gridPos": {
-        "x": 12,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
-          "expr": "100 * redis_memory_used_bytes / clamp_min(redis_memory_max_bytes, 1)",
           "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (le, span_name) (rate(traces_span_metrics_duration_milliseconds_bucket{environment=~\"$environment\",service_name=~\"$service\",instance=~\"$instance\",span_kind=\"SPAN_KIND_SERVER\"}[5m])))",
           "instant": false,
+          "legendFormat": "{{span_name}}",
           "range": true,
-          "legendFormat": "Redis memory"
+          "refId": "A"
         }
       ],
+      "title": "p95 latency by operation · ms",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "description": "USE — Redis memory used versus configured maxmemory.",
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -635,17 +674,20 @@
               }
             ]
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "showPoints": "never"
-          }
+          "unit": "percent"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "id": 8,
       "options": {
         "legend": {
+          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -654,40 +696,70 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
-    },
-    {
-      "id": 9,
-      "title": "Redis evictions · keys/s",
-      "type": "timeseries",
-      "description": "A rising eviction rate can signal cache pressure.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
       },
-      "gridPos": {
-        "x": 0,
-        "y": 20,
-        "w": 12,
-        "h": 7
-      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "${ds_prometheus}"
           },
-          "expr": "rate(redis_evicted_keys_total{environment=~\"$environment\"}[5m])",
           "editorMode": "code",
+          "expr": "100 * redis_memory_used_bytes / clamp_min(redis_memory_max_bytes, 1)",
           "instant": false,
+          "legendFormat": "Redis memory",
           "range": true,
-          "legendFormat": "evictions/s"
+          "refId": "A"
         }
       ],
+      "title": "Redis cache saturation · %",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds_prometheus}"
+      },
+      "description": "A rising eviction rate can signal cache pressure.",
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -697,17 +769,20 @@
               }
             ]
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "showPoints": "never"
-          }
+          "unit": "ops"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "id": 9,
       "options": {
         "legend": {
+          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -716,43 +791,157 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "pluginVersion": "11.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds_prometheus}"
+          },
+          "editorMode": "code",
+          "expr": "rate(redis_evicted_keys_total{environment=~\"$environment\"}[5m])",
+          "instant": false,
+          "legendFormat": "evictions/s",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Redis evictions · keys/s",
+      "type": "timeseries"
     },
     {
-      "id": 10,
-      "title": "Resource-metric gap",
-      "type": "text",
       "description": "**Still needed for full USE:** container CPU and memory by service, Go heap/goroutine metrics, and Redis connection/command latency panels. This stack currently has no cAdvisor/node exporter and app runtimes do not export runtime metrics.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${ds_prometheus}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 20,
-        "w": 12,
-        "h": 7
-      },
-      "targets": [],
       "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
+        "defaults": {},
         "overrides": []
       },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "id": 10,
       "options": {
-        "mode": "markdown",
-        "content": "**Still needed for full USE:** container CPU and memory by service, Go heap/goroutine metrics, and Redis connection/command latency panels. This stack currently has no cAdvisor/node exporter and app runtimes do not export runtime metrics."
-      }
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "**Still needed for full USE:** container CPU and memory by service, Go heap/goroutine metrics, and Redis connection/command latency panels. This stack currently has no cAdvisor/node exporter and app runtimes do not export runtime metrics.",
+        "mode": "markdown"
+      },
+      "pluginVersion": "11.4.0",
+      "title": "Resource-metric gap",
+      "type": "text"
     }
-  ]
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 40,
+  "tags": [
+    "localkart",
+    "monsoon-meltdown",
+    "observability"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "Prometheus",
+          "value": "prometheus"
+        },
+        "label": "Prometheus",
+        "name": "ds_prometheus",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": "local",
+          "value": "local"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "definition": "label_values(traces_span_metrics_calls_total, environment)",
+        "includeAll": true,
+        "label": "Environment",
+        "name": "environment",
+        "options": [],
+        "query": "label_values(traces_span_metrics_calls_total, environment)",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "definition": "label_values(traces_span_metrics_calls_total, service_name)",
+        "includeAll": true,
+        "label": "Service",
+        "multi": true,
+        "name": "service",
+        "options": [],
+        "query": "label_values(traces_span_metrics_calls_total{environment=~\"$environment\"}, service_name)",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds_prometheus}"
+        },
+        "definition": "label_values(traces_span_metrics_calls_total, instance)",
+        "includeAll": true,
+        "label": "Scrape instance",
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": "label_values(traces_span_metrics_calls_total{environment=~\"$environment\"}, instance)",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Monsoon Meltdown — LocalKart Metrics",
+  "uid": "monsoon-metrics",
+  "version": 1,
+  "weekStart": ""
 }
