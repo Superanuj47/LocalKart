@@ -161,7 +161,7 @@
         "x": 0,
         "y": 0,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
@@ -215,7 +215,7 @@
         "x": 12,
         "y": 0,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
@@ -258,18 +258,18 @@
     },
     {
       "id": 3,
-      "title": "Trace waterfall · $traceId",
+      "title": "Checkout request trace · $traceId",
       "type": "traces",
-      "description": "Defaults to a recent live checkout trace; replace it with a trace ID from the tables above or from Loki logs.",
+      "description": "Cross-service execution timeline with duration-sorted spans. Select a trace above or paste a trace ID from Loki logs.",
       "datasource": {
         "type": "tempo",
         "uid": "${ds_tempo}"
       },
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 8,
         "w": 24,
-        "h": 13
+        "h": 12
       },
       "targets": [
         {
@@ -296,6 +296,11 @@
           }
         },
         "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "showTraceTimeline": true,
+        "spanSort": "duration"
       }
     }
   ]
