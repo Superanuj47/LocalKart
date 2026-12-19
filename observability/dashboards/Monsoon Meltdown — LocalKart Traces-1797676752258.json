@@ -598,17 +598,13 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 12,
-        "w": 24,
-        "x": 0,
+        "h": 7,
+        "w": 13,
+        "x": 11,
         "y": 15
       },
       "id": 10,
-      "options": {
-        "showHeader": true,
-        "showTraceTimeline": true,
-        "spanSort": "duration"
-      },
+      "options": {},
       "pluginVersion": "11.4.0",
       "targets": [
         {
