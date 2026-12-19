@@ -138,8 +138,10 @@ services:
   loki:
     image: grafana/loki:3.3.2
     command: ["-config.file=/etc/loki/config.yaml"]
+    environment:
+      GOMEMLIMIT: 512MiB
     volumes: ["./observability/compose/loki.yaml:/etc/loki/config.yaml:ro", "loki-data:/loki"]
-    mem_limit: 384m
+    mem_limit: 768m
 
   alloy:
     image: grafana/alloy:v1.5.1
